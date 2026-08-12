@@ -1,12 +1,23 @@
 "use client";
 
-import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/auth/client";
+import { useSiteConfig } from "@/app/hooks/useSiteConfig";
+import { AuthTemplateFrame } from "@/app/(auth)/components/AuthTemplateShell";
+
+function withSiteDomain(path: string, domain: string) {
+  if (!domain) return path;
+  const url = new URL(path, "http://local");
+  url.searchParams.set("siteDomain", domain);
+  return `${url.pathname}${url.search}`;
+}
 
 export default function ResetPasswordPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const { site, domain, isMissing } = useSiteConfig(searchParams);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [loading, setLoading] = useState(false);
@@ -14,8 +25,8 @@ export default function ResetPasswordPage() {
 
   const authClient = createClient();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (event: FormEvent) => {
+    event.preventDefault();
     if (password !== confirm) {
       setError("Passwords do not match.");
       return;
@@ -36,56 +47,68 @@ export default function ResetPasswordPage() {
       return;
     }
 
-    router.push("/login?message=password_updated");
+    router.push(withSiteDomain("/login?message=password_updated", domain));
   };
 
   return (
-    <div className="rounded-2xl border border-violet-100 bg-white/95 p-8 shadow-[0_18px_50px_rgba(124,58,237,0.12)] backdrop-blur">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-950 mb-1">Set new password</h1>
-        <p className="text-slate-600 text-sm">Choose a strong password for your account.</p>
-      </div>
+    <AuthTemplateFrame
+      site={site}
+      domain={domain}
+      isMissing={isMissing}
+      title="Set New Password"
+      subtitle="Choose a strong password for your account."
+    >
+      {(visuals) => (
+        <>
+          {error && (
+            <div className={`mb-4 rounded-md border p-3 text-sm ${visuals.variant.error}`}>
+              {error}
+            </div>
+          )}
 
-      {error && (
-        <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm">{error}</div>
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <input
+              type="password"
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
+              required
+              placeholder="Minimum 8 characters"
+              minLength={8}
+              className={`h-[50px] w-full rounded-lg border px-4 text-sm outline-none transition focus:ring-4 ${visuals.variant.input}`}
+              style={visuals.inputStyle}
+            />
+
+            <input
+              type="password"
+              value={confirm}
+              onChange={(event) => setConfirm(event.target.value)}
+              required
+              placeholder="Repeat your password"
+              className={`h-[50px] w-full rounded-lg border px-4 text-sm outline-none transition focus:ring-4 ${visuals.variant.input}`}
+              style={visuals.inputStyle}
+            />
+
+            <button
+              type="submit"
+              disabled={loading}
+              className={`h-[52px] w-full rounded-lg text-sm font-bold transition disabled:cursor-not-allowed disabled:opacity-50 ${visuals.variant.button}`}
+              style={visuals.buttonStyle}
+            >
+              {loading ? "Updating..." : "Update password"}
+            </button>
+          </form>
+
+          <p className={`mt-6 text-center text-sm ${visuals.variant.subtitle}`} style={visuals.subtitleStyle}>
+            <Link
+              href={withSiteDomain("/login", domain)}
+              className={`${visuals.variant.link} font-medium transition`}
+              style={visuals.linkStyle}
+            >
+              Back to login
+            </Link>
+          </p>
+        </>
       )}
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1.5">New password</label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            placeholder="Minimum 8 characters"
-            minLength={8}
-            className="w-full px-4 py-2.5 bg-white border border-violet-200 rounded-xl text-slate-950 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-violet-100 focus:border-violet-300 transition"
-          />
-        </div>
-        <div>
-          <label className="block text-sm font-medium text-slate-700 mb-1.5">Confirm password</label>
-          <input
-            type="password"
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
-            required
-            placeholder="Repeat your password"
-            className="w-full px-4 py-2.5 bg-white border border-violet-200 rounded-xl text-slate-950 placeholder-slate-400 focus:outline-none focus:ring-4 focus:ring-violet-100 focus:border-violet-300 transition"
-          />
-        </div>
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full py-2.5 bg-slate-950 hover:bg-slate-800 disabled:opacity-50 disabled:cursor-not-allowed text-white font-semibold rounded-xl transition"
-        >
-          {loading ? "Updating..." : "Update password"}
-        </button>
-      </form>
-
-      <p className="text-center text-slate-600 text-sm mt-6">
-        <Link href="/login" className="text-violet-700 hover:text-violet-600 font-medium transition">Back to login</Link>
-      </p>
-    </div>
+    </AuthTemplateFrame>
   );
 }

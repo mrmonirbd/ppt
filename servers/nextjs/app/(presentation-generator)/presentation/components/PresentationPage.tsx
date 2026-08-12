@@ -1,6 +1,6 @@
 "use client";
-import React, { useEffect, useState } from "react";
-import { useSelector } from "react-redux";
+import React, { useEffect, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/store/store";
 import { Skeleton } from "@/components/ui/skeleton";
 import PresentationMode from "./PresentationMode";
@@ -27,6 +27,9 @@ import ToolTip from "@/components/ToolTip";
 import { loadFonts } from "../../hooks/useFontLoad";
 import DashboardSidebar from "../../(dashboard)/Components/DashboardSidebar";
 import { IframeAwareShell } from "../../(dashboard)/Components/IframeAwareShell";
+import { useSiteConfig } from "@/app/hooks/useSiteConfig";
+import { updateTheme } from "@/store/slices/presentationGeneration";
+import { PresentationGenerationApi } from "../../services/api/presentation-generation";
 
 const applyThemeToSlidesWrapper = (theme: any) => {
   const element = document.getElementById("presentation-slides-wrapper");
@@ -95,6 +98,9 @@ const PresentationPage: React.FC<PresentationPageProps> = ({
 }) => {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const dispatch = useDispatch();
+  const { site } = useSiteConfig(searchParams);
+  const siteThemeSaveRef = useRef<string | null>(null);
   const isIframe = searchParams.get("iframe") === "1";
   // State management
   const [loading, setLoading] = useState(true);
@@ -137,6 +143,30 @@ const PresentationPage: React.FC<PresentationPageProps> = ({
   useEffect(() => {
     applyThemeToSlidesWrapper(presentationData?.theme);
   }, [presentationData?.theme, loading, isPresentMode]);
+
+  useEffect(() => {
+    const siteTheme = site?.theme;
+    if (
+      loading ||
+      isStreaming ||
+      !presentationData ||
+      presentationData.theme ||
+      !siteTheme?.data?.colors ||
+      siteThemeSaveRef.current === presentation_id
+    ) {
+      return;
+    }
+
+    siteThemeSaveRef.current = presentation_id;
+    applyThemeToSlidesWrapper(siteTheme);
+    dispatch(updateTheme(siteTheme));
+    PresentationGenerationApi.updatePresentationContent({
+      id: presentation_id,
+      theme: siteTheme,
+    }).catch(() => {
+      siteThemeSaveRef.current = null;
+    });
+  }, [dispatch, isStreaming, loading, presentationData, presentation_id, site?.theme]);
 
   // Initialize streaming
   usePresentationStreaming(

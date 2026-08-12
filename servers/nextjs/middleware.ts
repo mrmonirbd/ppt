@@ -103,7 +103,9 @@ export async function middleware(request: NextRequest) {
   if (!token && !isPublicRoute) {
     const loginUrl = request.nextUrl.clone();
     loginUrl.pathname = "/login";
-    loginUrl.searchParams.set("redirectTo", pathname);
+    loginUrl.searchParams.set("redirectTo", `${pathname}${request.nextUrl.search}`);
+    const siteDomain = request.nextUrl.searchParams.get("siteDomain") || request.nextUrl.searchParams.get("domain");
+    if (siteDomain) loginUrl.searchParams.set("siteDomain", siteDomain);
     return NextResponse.redirect(loginUrl);
   }
 

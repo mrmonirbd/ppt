@@ -49,6 +49,7 @@ from api.v1.mock.router import API_V1_MOCK_ROUTER
 from api.v1.jobs.router import JOBS_ROUTER
 from api.v1.billing.router import BILLING_ROUTER, WEBHOOK_ROUTER
 from api.v1.iframe import IFRAME_ROUTER
+from api.v1.sites import SITES_ROUTER
 from api.v1.account.router import ACCOUNT_ROUTER
 from api.v1.account.share_viewer import SHARE_VIEWER_ROUTER
 from api.v1.org.router import ORG_ROUTER
@@ -141,6 +142,7 @@ app.include_router(JOBS_ROUTER, prefix="/api/v1")
 app.include_router(BILLING_ROUTER, prefix="/api/v1")
 app.include_router(WEBHOOK_ROUTER, prefix="/api/v1")
 app.include_router(IFRAME_ROUTER, prefix="/api/v1")
+app.include_router(SITES_ROUTER, prefix="/api/v1")
 app.include_router(ACCOUNT_ROUTER, prefix="/api/v1")
 app.include_router(SHARE_VIEWER_ROUTER, prefix="/api/v1")
 app.include_router(ORG_ROUTER, prefix="/api/v1")

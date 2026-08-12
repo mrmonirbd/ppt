@@ -1,9 +1,9 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { api, UserProfile } from "@/lib/api";
-import { Eye, EyeOff, Save, ChevronDown, Cpu, Tag, LayoutTemplate, Lock, Unlock, Loader2 as Loader2Icon, BarChart2 } from "lucide-react";
+import { BarChart2, Building2, CalendarDays, ChevronDown, CircleChevronLeft, ClipboardList, Cpu, Eye, EyeOff, Globe2, LayoutDashboard, LayoutTemplate, Lock, Mail, Palette, Save, Settings, Tag, Unlock, Users, Loader2 as Loader2Icon, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 
 interface PlatformStats {
@@ -153,6 +153,21 @@ const PLAN_LABELS: Record<string, string> = {
   pro: "Pro",
   team: "Team",
 };
+
+const ADMIN_NAV_ITEMS: { href: string; label: string; icon: LucideIcon }[] = [
+  { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/sites", label: "Sites", icon: Globe2 },
+  { href: "/admin/themes", label: "Themes", icon: Palette },
+  { href: "/admin/templates", label: "Templates", icon: LayoutTemplate },
+  { href: "/admin/stats", label: "Analytics", icon: BarChart2 },
+];
+
+const ADMIN_SECONDARY_ITEMS: { label: string; icon: LucideIcon }[] = [
+  { label: "Users", icon: Users },
+  { label: "Billing", icon: Building2 },
+  { label: "Email", icon: Mail },
+  { label: "Settings", icon: Settings },
+];
 
 // ─── Provider catalog types (fetched from backend) ───────────────────────────
 
@@ -980,32 +995,55 @@ export default function AdminPage() {
   };
 
   if (loading) return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-      <p className="text-slate-400 text-sm">Loading admin…</p>
+    <div className="flex min-h-screen items-center justify-center bg-slate-100">
+      <p className="text-sm text-slate-400">Loading admin...</p>
     </div>
   );
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      {/* Header */}
-      <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <button onClick={() => router.push("/dashboard")} className="text-slate-400 hover:text-slate-600 transition">
-            ← Dashboard
+    <AdminShell currentUser={currentUser}>
+      <div className="space-y-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="text-3xl font-medium text-slate-700">Dashboard</h1>
+            <p className="mt-1 text-sm text-slate-400">Manage users, sites, templates, billing, and AI settings.</p>
+          </div>
+          <button
+            onClick={() => router.push("/dashboard")}
+            className="rounded-md border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-500 shadow-sm transition hover:border-slate-300 hover:text-slate-700"
+          >
+            User dashboard
           </button>
-          <h1 className="text-lg font-bold text-slate-900">Admin</h1>
         </div>
-        <span className="text-xs text-slate-400">Logged in as {currentUser?.email}</span>
-      </header>
 
-      <div className="max-w-7xl mx-auto px-6 py-8 space-y-8">
         {/* Stats cards */}
         {stats && (
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <StatCard label="Total users" value={stats.users.total} />
-            <StatCard label="Active users" value={stats.users.active} />
-            <StatCard label="Organizations" value={stats.organizations.total} />
-            <StatCard label="Presentations" value={stats.presentations.total} />
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-4">
+            <StatCard
+              label="Total Users"
+              value={stats.users.total}
+              accent="border-l-blue-500"
+              icon={Users}
+            />
+            <StatCard
+              label="Active Users"
+              value={stats.users.active}
+              accent="border-l-emerald-500"
+              icon={CalendarDays}
+            />
+            <StatCard
+              label="Presentations"
+              value={stats.presentations.total}
+              accent="border-l-cyan-500"
+              icon={ClipboardList}
+              progress={stats.presentations.total > 0 ? 50 : 0}
+            />
+            <StatCard
+              label="Organizations"
+              value={stats.organizations.total}
+              accent="border-l-amber-400"
+              icon={Building2}
+            />
           </div>
         )}
 
@@ -1023,6 +1061,24 @@ export default function AdminPage() {
           </div>
           <span className="text-indigo-200 text-sm">View →</span>
         </Link>
+
+        <button
+          onClick={() => router.push("/admin/sites")}
+          className="w-full bg-white border border-slate-200 rounded-xl px-6 py-5 flex items-center gap-4 hover:border-indigo-300 hover:shadow-md transition group text-left"
+        >
+          <div className="p-3 rounded-xl bg-indigo-50 group-hover:bg-indigo-100 transition">
+            <Globe2 className="h-6 w-6 text-indigo-500" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <p className="font-semibold text-slate-800">Sites & Domains</p>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Create domains, assign PPT themes, and activate/deactivate multisite entries.
+            </p>
+          </div>
+          <span className="text-xs font-medium text-indigo-500 group-hover:text-indigo-700 transition shrink-0">
+            Open →
+          </span>
+        </button>
 
         {/* Plan breakdown */}
         {stats && (
@@ -1801,15 +1857,137 @@ export default function AdminPage() {
           </div>
         </div>
       </div>
+    </AdminShell>
+  );
+}
+
+function AdminShell({
+  currentUser,
+  children,
+}: {
+  currentUser: UserProfile | null;
+  children: React.ReactNode;
+}) {
+  const pathname = usePathname();
+  const displayName = currentUser?.full_name || currentUser?.email || "Admin";
+  const initials = displayName
+    .split(/[\s@.]+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("") || "A";
+
+  return (
+    <div className="min-h-screen bg-[#f5f7fb] text-slate-800">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-56 overflow-y-auto bg-gradient-to-b from-[#5374e8] via-[#3f96c2] to-[#28c291] text-white shadow-xl md:block">
+        <div className="px-6 py-7">
+          <Link href="/admin" className="flex items-center gap-3">
+            <span className="flex h-10 w-10 items-center justify-center rounded-md bg-white/20">
+              <Settings className="h-5 w-5" />
+            </span>
+            <span className="text-base font-bold">ADMIN</span>
+          </Link>
+        </div>
+
+        <nav className="space-y-5 px-4 pb-8 text-sm">
+          <div className="border-t border-white/20 pt-4">
+            {ADMIN_NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = item.href === "/admin" ? pathname === "/admin" : pathname.startsWith(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`mb-1 flex items-center gap-3 rounded-md px-3 py-2.5 font-semibold transition ${
+                    active ? "bg-white/20 text-white" : "text-white/80 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  <Icon className="h-4 w-4" />
+                  {item.label}
+                </Link>
+              );
+            })}
+          </div>
+
+          <div className="border-t border-white/20 pt-4">
+            <p className="mb-3 px-3 text-xs font-bold uppercase text-white/40">Addons</p>
+            {ADMIN_SECONDARY_ITEMS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <a
+                  key={item.label}
+                  href={`#${item.label.toLowerCase()}`}
+                  className="mb-1 flex items-center gap-3 rounded-md px-3 py-2.5 text-white/70 transition hover:bg-white/10 hover:text-white"
+                >
+                  <Icon className="h-4 w-4" />
+                  {item.label}
+                </a>
+              );
+            })}
+          </div>
+
+          <div className="flex justify-center border-t border-white/20 pt-5">
+            <button
+              type="button"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-white/20 text-white/80 transition hover:bg-white/25 hover:text-white"
+              aria-label="Collapse sidebar"
+            >
+              <CircleChevronLeft className="h-5 w-5" />
+            </button>
+          </div>
+        </nav>
+      </aside>
+
+      <div className="md:pl-56">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-5 shadow-sm md:px-8">
+          <Link href="/admin" className="flex items-center gap-2 text-sm font-semibold text-slate-500 md:hidden">
+            <Settings className="h-5 w-5 text-blue-500" />
+            ADMIN
+          </Link>
+          <div className="hidden md:block" />
+          <div className="flex items-center gap-4 border-l border-slate-200 pl-6">
+            <span className="text-xs font-medium uppercase text-slate-500">Admin</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[#7174a7] text-sm font-bold text-white">
+              {initials}
+            </span>
+          </div>
+        </header>
+
+        <main className="px-5 py-7 md:px-10">{children}</main>
+      </div>
     </div>
   );
 }
 
-function StatCard({ label, value }: { label: string; value: number }) {
+function StatCard({
+  label,
+  value,
+  accent,
+  icon: Icon,
+  progress,
+}: {
+  label: string;
+  value: number;
+  accent: string;
+  icon: LucideIcon;
+  progress?: number;
+}) {
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-5">
-      <p className="text-xs text-slate-500 font-medium">{label}</p>
-      <p className="text-3xl font-bold text-slate-900 mt-1">{value.toLocaleString()}</p>
+    <div className={`min-h-24 rounded-md border border-slate-200 border-l-4 ${accent} bg-white p-5 shadow-sm`}>
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-xs font-semibold uppercase text-slate-500">{label}</p>
+          <div className="mt-2 flex items-center gap-4">
+            <p className="text-2xl font-bold text-slate-700">{value.toLocaleString()}</p>
+            {typeof progress === "number" && (
+              <div className="h-2 w-32 max-w-[45vw] overflow-hidden rounded-full bg-slate-200">
+                <div className="h-full rounded-full bg-cyan-500" style={{ width: `${Math.max(0, Math.min(100, progress))}%` }} />
+              </div>
+            )}
+          </div>
+        </div>
+        <Icon className="h-8 w-8 shrink-0 text-slate-300" />
+      </div>
     </div>
   );
 }

@@ -21,6 +21,7 @@ from models.sql.presentation_layout_code import PresentationLayoutCodeModel
 from models.sql.template import TemplateModel
 from models.sql.webhook_subscription import WebhookSubscription
 from models.sql.user import UserModel
+from models.sql.site import SiteDomainModel, SiteModel, SiteThemeModel
 from models.sql.organization import OrganizationModel
 from models.sql.org_member import OrgMemberModel, OrgInvitationModel
 from models.sql.api_key import ApiKeyModel
@@ -90,6 +91,9 @@ async def create_db_and_tables():
                 tables=[
                     # SaaS multi-tenant tables (create first — referenced by FKs)
                     UserModel.__table__,
+                    SiteModel.__table__,
+                    SiteDomainModel.__table__,
+                    SiteThemeModel.__table__,
                     IframeCustomer.__table__,
                     OrganizationModel.__table__,
                     OrgMemberModel.__table__,
@@ -179,6 +183,16 @@ async def _run_safe_migrations(conn, db_url: str):
         if "user_id" not in template_cols:
             await conn.execute(text("ALTER TABLE templates ADD COLUMN user_id INTEGER REFERENCES users(id) ON DELETE SET NULL"))
             await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_templates_user_id ON templates(user_id)"))
+        cols = await conn.execute(text("PRAGMA table_info(sites)"))
+        site_cols = {row[1] for row in cols.fetchall()}
+        if site_cols:
+            if "theme_id" not in site_cols:
+                await conn.execute(text("ALTER TABLE sites ADD COLUMN theme_id VARCHAR DEFAULT 'professional-blue'"))
+                await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_sites_theme_id ON sites(theme_id)"))
+            if "logo_url" not in site_cols:
+                await conn.execute(text("ALTER TABLE sites ADD COLUMN logo_url VARCHAR"))
+            if "settings" not in site_cols:
+                await conn.execute(text("ALTER TABLE sites ADD COLUMN settings JSON"))
     elif is_mysql:
         # ── presentations ────────────────────────────────────────────────────
         cols = await db_cols("presentations")
@@ -244,6 +258,17 @@ async def _run_safe_migrations(conn, db_url: str):
         if "user_id" not in cols:
             await conn.execute(text("ALTER TABLE templates ADD COLUMN user_id INTEGER NULL"))
             await conn.execute(text("CREATE INDEX ix_templates_user_id ON templates(user_id)"))
+
+        # ── sites ────────────────────────────────────────────────────────────
+        cols = await db_cols("sites")
+        if cols:
+            if "theme_id" not in cols:
+                await conn.execute(text("ALTER TABLE sites ADD COLUMN theme_id VARCHAR(255) NOT NULL DEFAULT 'professional-blue'"))
+                await conn.execute(text("CREATE INDEX ix_sites_theme_id ON sites(theme_id)"))
+            if "logo_url" not in cols:
+                await conn.execute(text("ALTER TABLE sites ADD COLUMN logo_url VARCHAR(255) NULL"))
+            if "settings" not in cols:
+                await conn.execute(text("ALTER TABLE sites ADD COLUMN settings JSON NULL"))
     else:
         # ── presentations ────────────────────────────────────────────────────
         cols = await db_cols("presentations")
@@ -295,6 +320,19 @@ async def _run_safe_migrations(conn, db_url: str):
                 "REFERENCES users(id) ON DELETE SET NULL"
             ))
             await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_templates_user_id ON templates(user_id)"))
+
+        # ── sites ────────────────────────────────────────────────────────────
+        cols = await db_cols("sites")
+        if cols:
+            if "theme_id" not in cols:
+                await conn.execute(text(
+                    "ALTER TABLE sites ADD COLUMN IF NOT EXISTS theme_id VARCHAR NOT NULL DEFAULT 'professional-blue'"
+                ))
+                await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_sites_theme_id ON sites(theme_id)"))
+            if "logo_url" not in cols:
+                await conn.execute(text("ALTER TABLE sites ADD COLUMN IF NOT EXISTS logo_url VARCHAR"))
+            if "settings" not in cols:
+                await conn.execute(text("ALTER TABLE sites ADD COLUMN IF NOT EXISTS settings JSONB"))
 
         # ── users ────────────────────────────────────────────────────────────
         cols = await db_cols("users")
