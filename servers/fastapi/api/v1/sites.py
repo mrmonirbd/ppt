@@ -24,7 +24,7 @@ from services.database import get_async_session
 
 
 SITES_ROUTER = APIRouter(prefix="/sites", tags=["sites"])
-AUTH_TEMPLATES = {"login1", "login2", "login3", "login4", "login5"}
+AUTH_TEMPLATES = {"login1", "login2", "login3", "login4", "login5", "login6"}
 LEGACY_AUTH_TEMPLATE_MAP = {
     "classic": "login3",
     "split": "login4",

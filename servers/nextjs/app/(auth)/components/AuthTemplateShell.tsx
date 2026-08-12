@@ -1,3 +1,4 @@
+import { Download, MessageSquareText, Presentation, Sparkles } from "lucide-react";
 import type { CSSProperties, ReactNode } from "react";
 import type { AuthTemplate, SiteConfig } from "@/app/hooks/useSiteConfig";
 
@@ -13,9 +14,12 @@ export type AuthVisualSettings = Partial<Record<AuthColorKey, string>> & {
   background_image_url?: string;
 };
 
+type TemplateSlot = ReactNode | ((siteName: string) => ReactNode);
+
 type LoginVariant = {
   page: string;
-  stage?: ReactNode;
+  stage?: TemplateSlot;
+  footer?: TemplateSlot;
   card: string;
   brand: string;
   brandMark: string;
@@ -39,6 +43,7 @@ export type AuthVisuals = {
   inputStyle: CSSProperties;
   linkStyle: CSSProperties;
   buttonStyle: CSSProperties;
+  errorStyle: CSSProperties;
 };
 
 export const AUTH_TEMPLATE_OPTIONS: { id: AuthTemplate; label: string }[] = [
@@ -47,6 +52,7 @@ export const AUTH_TEMPLATE_OPTIONS: { id: AuthTemplate; label: string }[] = [
   { id: "login3", label: "Login 3" },
   { id: "login4", label: "Login 4" },
   { id: "login5", label: "Login 5" },
+  { id: "login6", label: "Login 6" },
 ];
 
 export const AUTH_COLOR_DEFAULTS: Record<AuthTemplate, Record<AuthColorKey, string>> = {
@@ -89,6 +95,14 @@ export const AUTH_COLOR_DEFAULTS: Record<AuthTemplate, Record<AuthColorKey, stri
     text_color: "#0f172a",
     input_background_color: "#f8fafc",
     button_color: "#0f172a",
+  },
+  login6: {
+    primary_color: "#d93a2e",
+    background_color: "#fbfaf7",
+    card_color: "#ffffff",
+    text_color: "#111111",
+    input_background_color: "#f3f6fb",
+    button_color: "#d93a2e",
   },
 };
 
@@ -177,6 +191,108 @@ const LOGIN_VARIANTS: Record<AuthTemplate, LoginVariant> = {
     button: "bg-slate-950 text-white hover:bg-slate-800",
     error: "border-red-200 bg-red-50 text-red-700",
   },
+  login6: {
+    page: "fixed inset-0 z-50 min-h-dvh overflow-y-auto overflow-x-hidden bg-[#fbfaf7] font-syne text-[#111111]",
+    stage: (siteName) => (
+      <>
+        <header className="relative z-20 border-b border-[#f1ebe4] bg-white/95">
+          <div className="mx-auto flex h-[74px] max-w-6xl items-center justify-between px-5">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#d93a2e] text-white shadow-[0_10px_24px_rgba(217,58,46,0.25)]">
+                <Presentation className="h-4 w-4" />
+              </span>
+              <span className="max-w-[58vw] truncate text-lg font-black text-[#111111] sm:max-w-[34vw]">{siteName}</span>
+            </div>
+            <nav className="hidden items-center gap-8 text-sm font-bold text-slate-500 md:flex">
+              <a href="/" className="transition hover:text-[#d93a2e]">Home</a>
+              <a href="/about" className="transition hover:text-[#d93a2e]">About</a>
+              <a href="/get-started" className="transition hover:text-[#d93a2e]">Pricing</a>
+              <a href="/contact" className="text-[#d93a2e]">Contact</a>
+            </nav>
+            <span className="hidden h-11 items-center rounded-lg bg-[#d93a2e] px-5 text-sm font-bold text-white shadow-[0_12px_24px_rgba(217,58,46,0.22)] sm:inline-flex">
+              Member Login
+            </span>
+          </div>
+        </header>
+
+        <section className="relative z-10 mx-auto max-w-6xl px-5 pb-8 pt-14 text-center sm:pt-16">
+          <div className="pointer-events-none absolute left-1/2 top-0 h-[370px] w-[72rem] -translate-x-1/2 rounded-[50%] border border-[#efe4da]" />
+          <div className="pointer-events-none absolute bottom-0 right-[-18vw] top-0 w-[46vw] bg-[linear-gradient(90deg,transparent_0%,rgba(217,58,46,0.10)_100%)]" />
+          <div className="relative">
+            <span className="inline-flex rounded-full border border-[#ffd7cf] bg-white px-4 py-2 text-xs font-black text-[#d93a2e]">
+              Login 6
+            </span>
+            <h2 className="mx-auto mt-5 max-w-4xl text-4xl font-black leading-[0.98] text-[#101010] sm:text-5xl md:text-6xl">
+              Let's create better <span className="block text-[#d93a2e]">presentations together</span>
+            </h2>
+            <p className="mx-auto mt-6 max-w-xl text-sm leading-7 text-[#7d7872] sm:text-base">
+              Sign in to continue building polished slides, managing ideas, and exporting editable decks.
+            </p>
+            <div className="mx-auto mt-8 hidden max-w-xl items-center justify-center gap-3 rounded-lg border border-[#eadfd7] bg-white px-4 py-3 shadow-[0_18px_50px_rgba(17,17,17,0.08)] md:flex">
+              {[
+                { label: "Describe your idea", icon: MessageSquareText },
+                { label: "AI builds the slides", icon: Sparkles },
+                { label: "Export editable PPTX", icon: Download },
+              ].map((item, index) => {
+                const Icon = item.icon;
+                return (
+                  <div key={item.label} className="flex items-center gap-3">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#fff1ee] text-[#d93a2e]">
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <span className="text-xs font-bold text-[#625f5a]">{item.label}</span>
+                    {index < 2 && <span className="text-[#ff8b7f]">-&gt;</span>}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      </>
+    ),
+    footer: (siteName) => (
+      <footer className="relative z-0 mt-4 border-t-4 border-[#d93a2e] bg-[#091631] px-5 py-12 text-white">
+        <div className="mx-auto grid max-w-5xl gap-8 md:grid-cols-[1.4fr_1fr_1fr]">
+          <div>
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#d93a2e] text-white">
+                <Presentation className="h-4 w-4" />
+              </span>
+              <span className="text-xl font-black">{siteName}</span>
+            </div>
+            <p className="mt-5 max-w-xs text-sm leading-7 text-slate-400">
+              Create polished presentations, discover inspiring templates, and turn every idea into a story worth sharing.
+            </p>
+          </div>
+          <div>
+            <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">Useful links</p>
+            <div className="mt-5 grid gap-3 text-sm text-slate-300">
+              <a href="/about" className="hover:text-white">About Us</a>
+              <a href="/get-started" className="hover:text-white">Pricing</a>
+              <a href="/contact" className="hover:text-white">Contact</a>
+            </div>
+          </div>
+          <div>
+            <p className="text-xs font-black uppercase tracking-[0.2em] text-slate-500">Services</p>
+            <div className="mt-5 grid gap-3 text-sm text-slate-300">
+              <a href="/terms" className="hover:text-white">Terms & Conditions</a>
+              <a href="/privacy" className="hover:text-white">Privacy Policy</a>
+              <a href="/refund-policy" className="hover:text-white">Refund Policy</a>
+            </div>
+          </div>
+        </div>
+      </footer>
+    ),
+    card: "relative z-10 mx-auto mb-16 w-[calc(100%-2rem)] max-w-[460px] rounded-lg border border-[#eadfd7] bg-white px-6 py-8 shadow-[0_24px_70px_rgba(17,17,17,0.10)] sm:px-8",
+    brand: "text-[#111111]",
+    brandMark: "bg-[#d93a2e] text-white",
+    title: "text-[#111111]",
+    subtitle: "text-[#7d7872]",
+    input: "border-[#edf0f4] bg-[#f3f6fb] text-[#111111] placeholder-[#8a9099] focus:border-[#e8665b] focus:ring-[#d93a2e]/15",
+    link: "text-[#d93a2e] hover:text-[#c9362b]",
+    button: "bg-[#d93a2e] text-white shadow-[0_14px_30px_rgba(217,58,46,0.22)] hover:bg-[#c9362b]",
+    error: "border-red-200 bg-red-50 text-red-700",
+  },
 };
 
 export function normalizeAuthTemplate(value?: string | null): AuthTemplate {
@@ -190,6 +306,62 @@ function stringSetting(settings: Record<string, unknown> | undefined, key: strin
 
 function cleanColor(value: string) {
   return /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(value) ? value : "";
+}
+
+function hexToRgb(value: string) {
+  const clean = cleanColor(value).replace("#", "");
+  if (!clean) return null;
+  const hex = clean.length === 3
+    ? clean.split("").map((char) => `${char}${char}`).join("")
+    : clean.slice(0, 6);
+  const int = Number.parseInt(hex, 16);
+  return {
+    r: (int >> 16) & 255,
+    g: (int >> 8) & 255,
+    b: int & 255,
+  };
+}
+
+function luminance(color: string) {
+  const rgb = hexToRgb(color);
+  if (!rgb) return 1;
+  const values = [rgb.r, rgb.g, rgb.b].map((channel) => {
+    const normalized = channel / 255;
+    return normalized <= 0.03928
+      ? normalized / 12.92
+      : Math.pow((normalized + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2];
+}
+
+function contrastRatio(foreground: string, background: string) {
+  const fg = luminance(foreground);
+  const bg = luminance(background);
+  const lighter = Math.max(fg, bg);
+  const darker = Math.min(fg, bg);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function strongestTextColor(background: string) {
+  return contrastRatio("#0f172a", background) >= contrastRatio("#ffffff", background)
+    ? "#0f172a"
+    : "#ffffff";
+}
+
+function readableColor(background: string, preferred: string, fallback?: string) {
+  if (contrastRatio(preferred, background) >= 4.5) return preferred;
+  if (fallback && contrastRatio(fallback, background) >= 4.5) return fallback;
+  return strongestTextColor(background);
+}
+
+function readableMutedColor(background: string, preferred: string) {
+  if (contrastRatio(preferred, background) >= 4.5) return preferred;
+  const muted = luminance(background) > 0.55 ? "#475569" : "#cbd5e1";
+  return readableColor(background, muted);
+}
+
+function renderTemplateSlot(slot: TemplateSlot | undefined, siteName: string) {
+  return typeof slot === "function" ? slot(siteName) : slot;
 }
 
 function cleanBackgroundImage(value: string) {
@@ -221,6 +393,11 @@ export function getAuthVisuals(site: Pick<SiteConfig, "auth_template" | "auth_se
   const variant = LOGIN_VARIANTS[template];
   const colors = getEffectiveAuthColors(template, site?.auth_settings);
   const backgroundImage = cleanBackgroundImage(stringSetting(site?.auth_settings, "background_image_url"));
+  const cardTextColor = readableColor(colors.card_color, colors.text_color);
+  const mutedTextColor = readableMutedColor(colors.card_color, colors.text_color);
+  const primaryTextColor = readableColor(colors.card_color, colors.primary_color, cardTextColor);
+  const inputTextColor = readableColor(colors.input_background_color, "#0f172a");
+  const buttonTextColor = readableColor(colors.button_color, "#ffffff", "#0f172a");
   const pageStyle: CSSProperties = {
     backgroundColor: colors.background_color,
   };
@@ -237,22 +414,30 @@ export function getAuthVisuals(site: Pick<SiteConfig, "auth_template" | "auth_se
     pageStyle,
     cardStyle: {
       backgroundColor: colors.card_color,
-      color: colors.text_color,
+      color: cardTextColor,
     },
-    brandStyle: { color: colors.primary_color },
+    brandStyle: { color: primaryTextColor },
     brandMarkStyle: {
       backgroundColor: colors.primary_color,
-      color: colors.card_color,
+      color: readableColor(colors.primary_color, colors.card_color),
     },
-    titleStyle: { color: colors.primary_color },
-    subtitleStyle: { color: colors.text_color },
+    titleStyle: { color: primaryTextColor },
+    subtitleStyle: { color: mutedTextColor },
     inputStyle: {
       backgroundColor: colors.input_background_color,
       borderColor: colors.primary_color,
+      color: inputTextColor,
+      caretColor: inputTextColor,
     },
-    linkStyle: { color: colors.primary_color },
+    linkStyle: { color: primaryTextColor },
     buttonStyle: {
       backgroundColor: colors.button_color,
+      color: buttonTextColor,
+    },
+    errorStyle: {
+      backgroundColor: "#fee2e2",
+      borderColor: "#fca5a5",
+      color: "#991b1b",
     },
   };
 }
@@ -281,6 +466,7 @@ export function AuthTemplateFrame({
   site,
   domain,
   isMissing,
+  loading,
   title,
   subtitle,
   children,
@@ -288,15 +474,21 @@ export function AuthTemplateFrame({
   site: SiteConfig | null;
   domain: string;
   isMissing: boolean;
+  loading?: boolean;
   title: string;
   subtitle: string;
   children: (visuals: AuthVisuals) => ReactNode;
 }) {
+  if (loading) {
+    return <div className="fixed inset-0 z-50 bg-[#f5f7fb]" />;
+  }
+
   const visuals = getAuthVisuals(site);
+  const siteName = authSiteName(site);
 
   return (
     <div className={visuals.variant.page} style={visuals.pageStyle}>
-      {visuals.variant.stage}
+      {renderTemplateSlot(visuals.variant.stage, siteName)}
       <div className={visuals.variant.card} style={visuals.cardStyle}>
         {isMissing ? (
           <div className="text-center">
@@ -309,7 +501,7 @@ export function AuthTemplateFrame({
           </div>
         ) : (
           <>
-            <Brand siteName={authSiteName(site)} visuals={visuals} />
+            <Brand siteName={siteName} visuals={visuals} />
             <div className="mb-8 text-center">
               <h1 className={`mb-3 text-3xl font-bold ${visuals.variant.title}`} style={visuals.titleStyle}>
                 {title}
@@ -322,6 +514,7 @@ export function AuthTemplateFrame({
           </>
         )}
       </div>
+      {renderTemplateSlot(visuals.variant.footer, siteName)}
     </div>
   );
 }

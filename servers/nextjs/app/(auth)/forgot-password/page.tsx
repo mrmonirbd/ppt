@@ -16,7 +16,7 @@ function withSiteDomain(path: string, domain: string) {
 
 export default function ForgotPasswordPage() {
   const searchParams = useSearchParams();
-  const { site, domain, isMissing } = useSiteConfig(searchParams);
+  const { site, domain, loading: siteLoading, isMissing } = useSiteConfig(searchParams);
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [sent, setSent] = useState(false);
@@ -51,6 +51,7 @@ export default function ForgotPasswordPage() {
       site={site}
       domain={domain}
       isMissing={isMissing}
+      loading={siteLoading}
       title={sent ? "Check Your Email" : "Reset Password"}
       subtitle={sent ? "We sent a password reset link." : "Enter your email and we will send you a reset link."}
     >
@@ -84,7 +85,7 @@ export default function ForgotPasswordPage() {
         ) : (
           <>
             {error && (
-              <div className={`mb-4 rounded-md border p-3 text-sm ${visuals.variant.error}`}>
+              <div className={`mb-4 rounded-md border p-3 text-sm ${visuals.variant.error}`} style={visuals.errorStyle}>
                 {error}
               </div>
             )}

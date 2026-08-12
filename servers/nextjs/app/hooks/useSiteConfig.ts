@@ -9,7 +9,7 @@ type SearchParamsLike = {
   get(name: string): string | null;
 };
 
-export type AuthTemplate = "login1" | "login2" | "login3" | "login4" | "login5";
+export type AuthTemplate = "login1" | "login2" | "login3" | "login4" | "login5" | "login6";
 
 export interface SiteDomain {
   id: number | null;
@@ -66,15 +66,19 @@ export function useSiteConfig(searchParamsOverride?: SearchParamsLike | null) {
   const routeSearchParams = useSearchParams();
   const searchParams = searchParamsOverride ?? routeSearchParams;
   const [domain, setDomain] = useState("");
+  const [domainResolved, setDomainResolved] = useState(false);
   const [site, setSite] = useState<SiteConfig | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     setDomain(getCurrentSiteDomain(searchParams));
+    setDomainResolved(true);
   }, [searchParams]);
 
   useEffect(() => {
+    if (!domainResolved) return;
+
     if (!domain) {
       setSite(null);
       setLoading(false);
@@ -106,7 +110,7 @@ export function useSiteConfig(searchParamsOverride?: SearchParamsLike | null) {
     return () => {
       mounted = false;
     };
-  }, [domain]);
+  }, [domain, domainResolved]);
 
   return {
     site,

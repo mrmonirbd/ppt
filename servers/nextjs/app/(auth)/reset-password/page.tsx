@@ -17,7 +17,7 @@ function withSiteDomain(path: string, domain: string) {
 export default function ResetPasswordPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { site, domain, isMissing } = useSiteConfig(searchParams);
+  const { site, domain, loading: siteLoading, isMissing } = useSiteConfig(searchParams);
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [loading, setLoading] = useState(false);
@@ -55,13 +55,14 @@ export default function ResetPasswordPage() {
       site={site}
       domain={domain}
       isMissing={isMissing}
+      loading={siteLoading}
       title="Set New Password"
       subtitle="Choose a strong password for your account."
     >
       {(visuals) => (
         <>
           {error && (
-            <div className={`mb-4 rounded-md border p-3 text-sm ${visuals.variant.error}`}>
+            <div className={`mb-4 rounded-md border p-3 text-sm ${visuals.variant.error}`} style={visuals.errorStyle}>
               {error}
             </div>
           )}
